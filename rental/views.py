@@ -1,52 +1,152 @@
-from django.shortcuts import render
-from django.db.models import Sum
+from decimal import Decimal, InvalidOperation
+
+from django.shortcuts import render, redirect
+from django.db.models import Sum, Q
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+
 from .models import (
-    Vehicle, Customer, Reservation, Invoice, Payment
+    Vehicle,
+    Customer,
+    Reservation,
+    Invoice,
+    Payment,
+    InsurancePolicy,
 )
 
 
+# Home page
 def home(request):
     return render(request, "rental/home.html")
 
 
+# Dashboard
 def dashboard(request):
     context = {
+        # Vehicle statistics
         "total_vehicles": Vehicle.objects.count(),
         "available_vehicles": Vehicle.objects.filter(
             status="AVAILABLE"
         ).count(),
+        "rented_vehicles": Vehicle.objects.filter(
+            status="RENTED"
+        ).count(),
+        "maintenance_vehicles": Vehicle.objects.filter(
+            status="MAINTENANCE"
+        ).count(),
+
+        # Customer statistics
         "total_customers": Customer.objects.count(),
+
+        # Reservation statistics
         "total_reservations": Reservation.objects.count(),
+        "pending_reservations": Reservation.objects.filter(
+            status="PENDING"
+        ).count(),
+        "confirmed_reservations": Reservation.objects.filter(
+            status="CONFIRMED"
+        ).count(),
         "active_reservations": Reservation.objects.filter(
             status="ACTIVE"
         ).count(),
-        "total_payments": (
-            Payment.objects.aggregate(total=Sum("amount"))["total"]
-            or 0
-        ),
-        "recent_reservations": Reservation.objects.select_related(
-            "customer", "vehicle"
-        ).order_by("-id")[:5],
+        "completed_reservations": Reservation.objects.filter(
+            status="COMPLETED"
+        ).count(),
+        "cancelled_reservations": Reservation.objects.filter(
+            status="CANCELLED"
+        ).count(),
+
+        # Insurance statistics
+        "total_insurance_policies": InsurancePolicy.objects.count(),
+
+        # Invoice and payment statistics
         "total_invoices": Invoice.objects.count(),
         "unpaid_invoices": Invoice.objects.filter(
             status__in=["UNPAID", "PARTIAL", "OVERDUE"]
         ).count(),
+        "total_payments": (
+            Payment.objects.aggregate(total=Sum("amount"))["total"]
+            or Decimal("0.00")
+        ),
+
+        # Latest reservations
+        "recent_reservations": Reservation.objects.select_related(
+            "customer", "vehicle"
+        ).order_by("-id")[:5],
     }
 
     return render(request, "rental/dashboard.html", context)
 
 
+# Vehicle list and filters
 def vehicle_list(request):
-    vehicles = Vehicle.objects.all()
-    return render(
-        request,
-        "rental/vehicle_list.html",
-        {"vehicles": vehicles},
-    )
+    vehicles = Vehicle.objects.all().order_by("brand", "model_name")
+
+    category = request.GET.get("category", "").strip()
+    location = request.GET.get("location", "").strip()
+    status = request.GET.get("status", "").strip()
+    min_price = request.GET.get("min_price", "").strip()
+    max_price = request.GET.get("max_price", "").strip()
+    search = request.GET.get("search", "").strip()
+
+    valid_categories = {
+        value for value, label in Vehicle.CATEGORY_CHOICES
+    }
+    valid_statuses = {
+        value for value, label in Vehicle.STATUS_CHOICES
+    }
+
+    if category in valid_categories:
+        vehicles = vehicles.filter(category=category)
+
+    if location:
+        vehicles = vehicles.filter(location__icontains=location)
+
+    if status in valid_statuses:
+        vehicles = vehicles.filter(status=status)
+
+    if min_price:
+        try:
+            price = Decimal(min_price)
+            if price >= 0:
+                vehicles = vehicles.filter(price_per_day__gte=price)
+        except InvalidOperation:
+            pass
+
+    if max_price:
+        try:
+            price = Decimal(max_price)
+            if price >= 0:
+                vehicles = vehicles.filter(price_per_day__lte=price)
+        except InvalidOperation:
+            pass
+
+    if search:
+        vehicles = vehicles.filter(
+            Q(brand__icontains=search)
+            | Q(model_name__icontains=search)
+            | Q(registration_number__icontains=search)
+        )
+
+    context = {
+        "vehicles": vehicles,
+        "categories": Vehicle.CATEGORY_CHOICES,
+        "statuses": Vehicle.STATUS_CHOICES,
+        "selected_category": category,
+        "selected_location": location,
+        "selected_status": status,
+        "selected_min_price": min_price,
+        "selected_max_price": max_price,
+        "selected_search": search,
+    }
+
+    return render(request, "rental/vehicle_list.html", context)
 
 
+# Customer list
 def customer_list(request):
-    customers = Customer.objects.all()
+    customers = Customer.objects.all().order_by("full_name")
+
     return render(
         request,
         "rental/customer_list.html",
@@ -54,17 +154,194 @@ def customer_list(request):
     )
 
 
+# Reservation list and status filter
 def reservation_list(request):
     reservations = Reservation.objects.select_related(
         "customer", "vehicle"
-    ).all()
+    ).all().order_by("-id")
+
+    status = request.GET.get("status", "").strip()
+
+    valid_statuses = {
+        value for value, label in Reservation.STATUS_CHOICES
+    }
+
+    if status in valid_statuses:
+        reservations = reservations.filter(status=status)
 
     return render(
         request,
         "rental/reservation_list.html",
-        {"reservations": reservations},
+        {
+            "reservations": reservations,
+            "selected_status": status,
+        },
     )
+
+
+# Insurance list
+def insurance_list(request):
+    policies = InsurancePolicy.objects.select_related(
+        "vehicle"
+    ).all().order_by("end_date")
+
+    return render(
+        request,
+        "rental/insurance_list.html",
+        {"policies": policies},
+    )
+
+
+# Add a vehicle
+def add_vehicle(request):
+    if request.method == "POST":
+        try:
+            vehicle = Vehicle(
+                registration_number=request.POST.get(
+                    "registration_number", ""
+                ).strip(),
+                brand=request.POST.get("brand", "").strip(),
+                model_name=request.POST.get("model_name", "").strip(),
+                category=request.POST.get("category", ""),
+                manufacturing_year=int(
+                    request.POST.get("manufacturing_year", "")
+                ),
+                fuel_type=request.POST.get("fuel_type", "").strip(),
+                transmission=request.POST.get("transmission", "").strip(),
+                price_per_day=Decimal(
+                    request.POST.get("price_per_day", "")
+                ),
+                status=request.POST.get("status", "AVAILABLE"),
+                location=request.POST.get("location", "").strip(),
+            )
+
+            vehicle.full_clean()
+            vehicle.save()
+
+            messages.success(request, "Vehicle added successfully!")
+            return redirect("dashboard")
+
+        except (ValueError, InvalidOperation, ValidationError) as error:
+            messages.error(request, f"Could not add vehicle: {error}")
+
+    return render(
+        request,
+        "rental/add_vehicle.html",
+        {
+            "categories": Vehicle.CATEGORY_CHOICES,
+            "statuses": Vehicle.STATUS_CHOICES,
+        },
+    )
+
+
+# Add a customer
+def add_customer(request):
+    if request.method == "POST":
+        try:
+            customer = Customer(
+                full_name=request.POST.get("full_name", "").strip(),
+                email=request.POST.get("email", "").strip(),
+                phone=request.POST.get("phone", "").strip(),
+                driving_license_number=request.POST.get(
+                    "driving_license_number", ""
+                ).strip(),
+                address=request.POST.get("address", "").strip(),
+                location=request.POST.get("location", "").strip(),
+            )
+
+            customer.full_clean()
+            customer.save()
+
+            messages.success(request, "Customer added successfully!")
+            return redirect("dashboard")
+
+        except (ValueError, ValidationError) as error:
+            messages.error(request, f"Could not add customer: {error}")
+
+    return render(request, "rental/add_customer.html")
+
+
+# Add a reservation / booking
+def add_reservation(request):
+    if request.method == "POST":
+        try:
+            reservation = Reservation(
+                customer_id=request.POST.get("customer"),
+                vehicle_id=request.POST.get("vehicle"),
+                pickup_date=request.POST.get("pickup_date"),
+                return_date=request.POST.get("return_date"),
+                status=request.POST.get("status", "PENDING"),
+            )
+
+            reservation.full_clean()
+            reservation.save()
+
+            messages.success(request, "Booking added successfully!")
+            return redirect("dashboard")
+
+        except (ValueError, ValidationError) as error:
+            messages.error(request, f"Could not add booking: {error}")
+
+    return render(
+        request,
+        "rental/add_reservation.html",
+        {
+            "customers": Customer.objects.all().order_by("full_name"),
+            "vehicles": Vehicle.objects.filter(
+                status="AVAILABLE"
+            ).order_by("brand", "model_name"),
+            "statuses": Reservation.STATUS_CHOICES,
+        },
+    )
+
+
+# Add an insurance policy
+def add_insurance(request):
+    if request.method == "POST":
+        try:
+            policy = InsurancePolicy(
+                vehicle_id=request.POST.get("vehicle"),
+                provider=request.POST.get("provider", "").strip(),
+                policy_number=request.POST.get(
+                    "policy_number", ""
+                ).strip(),
+                start_date=request.POST.get("start_date"),
+                end_date=request.POST.get("end_date"),
+                coverage_amount=Decimal(
+                    request.POST.get("coverage_amount", "")
+                ),
+                premium_amount=Decimal(
+                    request.POST.get("premium_amount", "")
+                ),
+            )
+
+            policy.full_clean()
+            policy.save()
+
+            messages.success(
+                request, "Insurance policy added successfully!"
+            )
+            return redirect("dashboard")
+
+        except (ValueError, InvalidOperation, ValidationError) as error:
+            messages.error(request, f"Could not add insurance: {error}")
+
+    return render(
+        request,
+        "rental/add_insurance.html",
+        {
+            "vehicles": Vehicle.objects.all().order_by(
+                "brand", "model_name"
+            )
+        },
+    )
+
+
+# Privacy Policy
 def privacy_policy(request):
     return render(request, "rental/privacy_policy.html")
+
+
+# Terms and Conditions
 def terms(request):
     return render(request, "rental/terms.html")

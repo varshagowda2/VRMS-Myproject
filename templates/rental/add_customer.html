@@ -1,0 +1,85 @@
+{% extends "rental/base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Add Customer Details</h1>
+    <p>Register a new customer.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email" required>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone" required>
+
+        <label>Driving Licence Number</label>
+        <input type="text" name="driving_license_number" required>
+
+        <label>Address</label>
+        <textarea name="address" rows="3" required></textarea>
+
+        <label>City / Location</label>
+        <input type="text" name="location" required>
+
+        <label>Customer Photo</label>
+        <input type="file" name="photo" accept="image/*">
+
+        <button type="submit">Save Customer</button>
+        <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+    </form>
+</div>
+
+<style>
+.form-container {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 28px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+.form-container label {
+    display: block;
+    margin-top: 16px;
+    font-weight: 600;
+}
+.form-container input,
+.form-container select,
+.form-container textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+.form-container button {
+    margin-top: 22px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #1d4ed8;
+    color: white;
+    cursor: pointer;
+}
+.form-container a {
+    margin-left: 12px;
+}
+.message {
+    padding: 10px;
+    background: #dcfce7;
+    border-radius: 6px;
+}
+</style>
+{% endblock %}

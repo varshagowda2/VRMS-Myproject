@@ -1,0 +1,179 @@
+[
+{
+  "model": "admin.logentry",
+  "pk": 1,
+  "fields": {
+    "action_time": "2026-10-13T14:58:02.533Z",
+    "user": 1,
+    "content_type": 9,
+    "object_id": "1",
+    "object_repr": "Maruti Suzuki Swift",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 2,
+  "fields": {
+    "action_time": "2026-10-13T15:00:46.701Z",
+    "user": 1,
+    "content_type": 7,
+    "object_id": "1",
+    "object_repr": "Rahul Sharma",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 3,
+  "fields": {
+    "action_time": "2026-10-13T15:02:45.852Z",
+    "user": 1,
+    "content_type": 8,
+    "object_id": "1",
+    "object_repr": "Reservation #1",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 4,
+  "fields": {
+    "action_time": "2026-10-13T15:04:07.318Z",
+    "user": 1,
+    "content_type": 13,
+    "object_id": "1",
+    "object_repr": "INV-2026-001",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 5,
+  "fields": {
+    "action_time": "2026-10-13T15:04:59.548Z",
+    "user": 1,
+    "content_type": 14,
+    "object_id": "1",
+    "object_repr": "Payment #1",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$j41F6aHt0g92EwqPRWrc0Z$j/9FV9fd0ZNdoEmAZ2CI+Ou/CyhiN06NNLcf8q46aQc=",
+    "last_login": "2026-10-26T13:17:02.574Z",
+    "is_superuser": true,
+    "username": "vrmsadmin",
+    "first_name": "",
+    "last_name": "",
+    "email": "varshini02@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-10-13T13:27:05.351Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$b9dzedT5cmCF3o7gsCtHwD$lKfC9VHdT1bHGMxgt2d5z0LzkPEQI2RR4dP2La7su7U=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "india",
+    "first_name": "",
+    "last_name": "",
+    "email": "Varshini02@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-10-28T12:02:44.765Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ahsuurwj6fryte1pm9p7hd0vsqs62poo",
+  "fields": {
+    "session_data": ".eJxVjDEOgzAMAP_iuYoMBqdh7M4bkBObQlsFicBU9e8VEkO73p3uDYPs2zTsxdZhVuiggssvi5Kelg-hD8n3xaUlb-sc3ZG40xbXL2qv29n-DSYpE3SQRoqCjCqa_BXFRuG2rhCVGiRKGDikpiUOpOKNayYvbNIKqVHN8PkC61o3uA:1xLKZT:tw09OVReBbx85hX_2R34EKa5ZsRfPLOR6ziYtQAR1qQ",
+    "expire_date": "2026-11-09T13:17:03.923Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ureba3jny0y77160btn8kxtoaletfsx4",
+  "fields": {
+    "session_data": ".eJxVjLsOwjAMAP_FM4qSkjRJR_Z-Q2XHNimgVupjQvw7qtQB1rvTvWHAfavDvsoyjAwdOLj8MsLylOkQ_MDpPpsyT9sykjkSc9rV9DPL63a2f4OKa4UOQm4lOdFA6iWXTC2j92RJbRMiWr666FRFsHhWSsGq42QD5qZJMRf4fAEFJzib:1xGco8:9EbzXbSQKNYqkxvVvWaVzgpS6MronXPF0W_SKzfDiGU",
+    "expire_date": "2026-10-27T13:44:44.984Z"
+  }
+},
+{
+  "model": "rental.customer",
+  "pk": 1,
+  "fields": {
+    "full_name": "Rahul Sharma",
+    "email": "rahul.01@gmail.com",
+    "phone": "9876543210",
+    "driving_license_number": "KA2026DL12345",
+    "address": "Bengaluru, Karnataka"
+  }
+},
+{
+  "model": "rental.vehicle",
+  "pk": 1,
+  "fields": {
+    "registration_number": "KA01AB1234",
+    "brand": "Maruti Suzuki",
+    "model_name": "Swift",
+    "category": "HATCHBACK",
+    "manufacturing_year": 2004,
+    "fuel_type": "Petrol",
+    "transmission": "Manul",
+    "price_per_day": "1500.00",
+    "status": "AVAILABLE"
+  }
+},
+{
+  "model": "rental.reservation",
+  "pk": 1,
+  "fields": {
+    "customer": 1,
+    "vehicle": 1,
+    "pickup_date": "2026-10-20",
+    "return_date": "2026-10-22",
+    "status": "CONFIRMED"
+  }
+},
+{
+  "model": "rental.invoice",
+  "pk": 1,
+  "fields": {
+    "reservation": 1,
+    "invoice_number": "INV-2026-001",
+    "issue_date": "2026-10-13",
+    "due_date": "2026-10-22",
+    "total_amount": "3000.00",
+    "status": "UNPAID"
+  }
+},
+{
+  "model": "rental.payment",
+  "pk": 1,
+  "fields": {
+    "invoice": 1,
+    "payment_date": "2026-10-13",
+    "amount": "1000.00",
+    "method": "UPI",
+    "transaction_reference": "TEST-UPI-001"
+  }
+}
+]

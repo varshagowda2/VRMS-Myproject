@@ -10,11 +10,19 @@ from .models import (
     Payment,
 )
 
-admin.site.register(Customer)
-admin.site.register(Vehicle)
-admin.site.register(Reservation)
-admin.site.register(FleetInspection)
-admin.site.register(InsurancePolicy)
-admin.site.register(InsuranceAudit)
-admin.site.register(Invoice)
-admin.site.register(Payment)
+models_to_register = [
+    Customer,
+    Vehicle,
+    Reservation,
+    FleetInspection,
+    InsurancePolicy,
+    InsuranceAudit,
+    Invoice,
+    Payment,
+]
+
+for model in models_to_register:
+    try:
+        admin.site.register(model)
+    except admin.sites.AlreadyRegistered:
+        pass

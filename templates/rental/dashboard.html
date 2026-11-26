@@ -1,164 +1,285 @@
 {% extends 'rental/base.html' %}
 
-{% block title %}VRMS | Dashboard{% endblock %}
+{% block title %}Dashboard | VRMS{% endblock %}
 
 {% block content %}
+<section class="page-section">
 
-<style>
-    .page-heading {
-        margin-bottom: 24px;
-    }
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">VEHICLE RENTAL MANAGEMENT SYSTEM</p>
+            <h1>Dashboard</h1>
+            <p>Monitor vehicles, bookings, customers, insurance and revenue.</p>
+        </div>
+    </div>
 
-    .page-heading h1 {
-        font-size: 30px;
-        margin: 0 0 8px;
-    }
-
-    .muted {
-        color: #687386;
-    }
-
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 18px;
-        margin-bottom: 28px;
-    }
-
-    .stat-card,
-    .section-card {
-        background: #ffffff;
-        border: 1px solid #e1e6ed;
-        border-radius: 10px;
-        padding: 22px;
-        margin-bottom: 20px;
-    }
-
-    .stat-label {
-        color: #687386;
-        font-size: 14px;
-    }
-
-    .stat-value {
-        font-size: 28px;
-        font-weight: 700;
-        margin: 12px 0 6px;
-        overflow-wrap: anywhere;
-    }
-
-    .section-card h2 {
-        font-size: 19px;
-        margin: 0 0 18px;
-    }
-
-    .table-wrap {
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    .dashboard-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 14px;
-    }
-
-    .dashboard-table th,
-    .dashboard-table td {
-        text-align: left;
-        padding: 12px;
-        border-bottom: 1px solid #e9edf2;
-    }
-
-    .dashboard-table th {
-        color: #687386;
-        background: #f8fafc;
-    }
-
-    .status {
-        display: inline-block;
-        background: #edf3fc;
-        color: #2457a7;
-        padding: 5px 9px;
-        border-radius: 5px;
-    }
-
-    .quick-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-    .quick-links a {
-        color: #2457a7;
-        text-decoration: none;
-        padding: 10px 14px;
-        border: 1px solid #d9e2f0;
-        border-radius: 6px;
-    }
-
-    .quick-links a:hover {
-        background: #edf3fc;
-    }
-
-    @media (max-width: 900px) {
-        .stats-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+    <style>
+        .vrms-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin: 24px 0;
         }
-    }
 
-    @media (max-width: 480px) {
-        .stats-grid {
-            grid-template-columns: 1fr;
+        .vrms-card {
+            display: block;
+            padding: 22px;
+            border: 1px solid #e0e5ec;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #202c3c;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-    }
-</style>
 
-<div class="page-heading">
-    <h1>Dashboard</h1>
-    <p class="muted">
-        Overview of your vehicle rental operations.
-    </p>
-</div>
+        .vrms-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+        }
 
-<div class="stats-grid">
+        .vrms-card-label {
+            font-size: 14px;
+            color: #657286;
+            margin-bottom: 12px;
+        }
 
-    <div class="stat-card">
-        <div class="stat-label">Total Vehicles</div>
-        <div class="stat-value">{{ total_vehicles|default:0 }}</div>
-        <div class="muted">
-            {{ available_vehicles|default:0 }} available
-        </div>
+        .vrms-card-value {
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .vrms-card-link {
+            font-size: 13px;
+            color: #2867b2;
+        }
+
+        .vrms-section-title {
+            margin-top: 32px;
+            margin-bottom: 16px;
+        }
+
+        .booking-table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 18px;
+            border: 1px solid #e0e5ec;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .booking-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .booking-table th {
+            background: #edf2f8;
+            color: #26364a;
+            padding: 16px 18px;
+            font-size: 14px;
+            white-space: nowrap;
+            border-bottom: 2px solid #d7e0eb;
+        }
+
+        .booking-table td {
+            padding: 16px 18px;
+            color: #374151;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+            white-space: nowrap;
+        }
+
+        .booking-table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .booking-table tbody tr:hover {
+            background: #edf5ff;
+        }
+
+        .booking-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .booking-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .status-confirmed,
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-bookings {
+            text-align: center;
+            padding: 24px !important;
+        }
+
+        @media (max-width: 600px) {
+            .vrms-card {
+                padding: 16px;
+            }
+        }
+    </style>
+
+    <!-- VEHICLE STATISTICS -->
+    <h2 class="vrms-section-title">Vehicle Statistics</h2>
+
+    <div class="vrms-stats">
+
+        <a class="vrms-card" href="{% url 'vehicle_list' %}">
+            <div class="vrms-card-label">Total Vehicles</div>
+            <div class="vrms-card-value">{{ total_vehicles }}</div>
+            <div class="vrms-card-link">View all vehicles →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'vehicle_list' %}?status=AVAILABLE">
+            <div class="vrms-card-label">Available Vehicles</div>
+            <div class="vrms-card-value">{{ available_vehicles }}</div>
+            <div class="vrms-card-link">View available vehicles →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'vehicle_list' %}?status=RENTED">
+            <div class="vrms-card-label">Rented Vehicles</div>
+            <div class="vrms-card-value">{{ rented_vehicles }}</div>
+            <div class="vrms-card-link">View rented vehicles →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'vehicle_list' %}?status=MAINTENANCE">
+            <div class="vrms-card-label">Under Maintenance</div>
+            <div class="vrms-card-value">{{ maintenance_vehicles }}</div>
+            <div class="vrms-card-link">View vehicles →</div>
+        </a>
+
     </div>
 
-    <div class="stat-card">
-        <div class="stat-label">Total Customers</div>
-        <div class="stat-value">{{ total_customers|default:0 }}</div>
-        <div class="muted">Registered customers</div>
+    <!-- BOOKING STATISTICS -->
+    <h2 class="vrms-section-title">Booking Statistics</h2>
+
+    <div class="vrms-stats">
+
+        <a class="vrms-card" href="{% url 'reservation_list' %}">
+            <div class="vrms-card-label">Total Bookings</div>
+            <div class="vrms-card-value">{{ total_reservations }}</div>
+            <div class="vrms-card-link">View all bookings →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'reservation_list' %}?status=PENDING">
+            <div class="vrms-card-label">Pending Bookings</div>
+            <div class="vrms-card-value">{{ pending_reservations }}</div>
+            <div class="vrms-card-link">View pending bookings →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'reservation_list' %}?status=CONFIRMED">
+            <div class="vrms-card-label">Confirmed Bookings</div>
+            <div class="vrms-card-value">{{ confirmed_reservations }}</div>
+            <div class="vrms-card-link">View confirmed bookings →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'reservation_list' %}?status=ACTIVE">
+            <div class="vrms-card-label">Active Rentals</div>
+            <div class="vrms-card-value">{{ active_reservations }}</div>
+            <div class="vrms-card-link">View active rentals →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'reservation_list' %}?status=COMPLETED">
+            <div class="vrms-card-label">Completed Bookings</div>
+            <div class="vrms-card-value">{{ completed_reservations }}</div>
+            <div class="vrms-card-link">View completed bookings →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'reservation_list' %}?status=CANCELLED">
+            <div class="vrms-card-label">Cancelled Bookings</div>
+            <div class="vrms-card-value">{{ cancelled_reservations }}</div>
+            <div class="vrms-card-link">View cancelled bookings →</div>
+        </a>
+
     </div>
 
-    <div class="stat-card">
-        <div class="stat-label">Total Reservations</div>
-        <div class="stat-value">{{ total_reservations|default:0 }}</div>
-        <div class="muted">
-            {{ active_reservations|default:0 }} active
-        </div>
+    <!-- CUSTOMERS, INSURANCE AND PAYMENTS -->
+    <h2 class="vrms-section-title">
+        Customers, Insurance and Revenue
+    </h2>
+
+    <div class="vrms-stats">
+
+        <a class="vrms-card" href="{% url 'customer_list' %}">
+            <div class="vrms-card-label">Total Customers</div>
+            <div class="vrms-card-value">{{ total_customers }}</div>
+            <div class="vrms-card-link">View customers →</div>
+        </a>
+
+        <a class="vrms-card" href="{% url 'insurance_list' %}">
+            <div class="vrms-card-label">Insurance Policies</div>
+            <div class="vrms-card-value">{{ total_insurance_policies }}</div>
+            <div class="vrms-card-link">View insurance policies →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'admin:rental_payment_changelist' %}">
+            <div class="vrms-card-label">Payments Received</div>
+            <div class="vrms-card-value">
+                ₹{{ total_payments|floatformat:2 }}
+            </div>
+            <div class="vrms-card-link">View payment records →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'admin:rental_invoice_changelist' %}">
+            <div class="vrms-card-label">Total Invoices</div>
+            <div class="vrms-card-value">{{ total_invoices }}</div>
+            <div class="vrms-card-link">View invoices →</div>
+        </a>
+
+        <a class="vrms-card"
+           href="{% url 'admin:rental_invoice_changelist' %}">
+            <div class="vrms-card-label">Unpaid Invoices</div>
+            <div class="vrms-card-value">{{ unpaid_invoices }}</div>
+            <div class="vrms-card-link">Review invoices →</div>
+        </a>
+
     </div>
 
-    <div class="stat-card">
-        <div class="stat-label">Payments Received</div>
-        <div class="stat-value">
-            ₹{{ total_payments|default:0|floatformat:2 }}
-        </div>
-        <div class="muted">Recorded payment total</div>
-    </div>
+    <!-- RECENT BOOKINGS TABLE -->
+    <h2 class="vrms-section-title">Recent Bookings</h2>
 
-</div>
-
-<div class="section-card">
-    <h2>Recent Reservations</h2>
-
-    <div class="table-wrap">
-        <table class="dashboard-table">
+    <div class="table-container booking-table-container">
+        <table class="booking-table">
             <thead>
                 <tr>
                     <th>Booking ID</th>
@@ -173,53 +294,30 @@
             <tbody>
                 {% for reservation in recent_reservations %}
                 <tr>
-                    <td>#{{ reservation.pk }}</td>
+                    <td>#{{ reservation.id }}</td>
                     <td>{{ reservation.customer.full_name }}</td>
-                    <td>{{ reservation.vehicle }}</td>
+                    <td>
+                        {{ reservation.vehicle.brand }}
+                        {{ reservation.vehicle.model_name }}
+                    </td>
                     <td>{{ reservation.pickup_date|date:"d M Y" }}</td>
                     <td>{{ reservation.return_date|date:"d M Y" }}</td>
                     <td>
-                        <span class="status">
+                        <span class="booking-status status-{{ reservation.status|lower }}">
                             {{ reservation.get_status_display }}
                         </span>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6">
-                        No reservations have been created yet.
+                    <td colspan="6" class="empty-bookings">
+                        No bookings available yet.
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-</div>
 
-<div class="section-card">
-    <h2>Finance Overview</h2>
-
-    <p>
-        Total invoices:
-        <strong>{{ total_invoices|default:0 }}</strong>
-    </p>
-
-    <p>
-        Unpaid, partially paid, or overdue invoices:
-        <strong>{{ unpaid_invoices|default:0 }}</strong>
-    </p>
-</div>
-
-<div class="section-card">
-    <h2>Management Shortcuts</h2>
-
-    <div class="quick-links">
-        <a href="/admin/rental/vehicle/">Manage Vehicles</a>
-        <a href="/admin/rental/customer/">Manage Customers</a>
-        <a href="/admin/rental/reservation/">Manage Reservations</a>
-        <a href="/admin/rental/invoice/">Manage Invoices</a>
-        <a href="/admin/rental/payment/">Manage Payments</a>
-    </div>
-</div>
-
+</section>
 {% endblock %}

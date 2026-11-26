@@ -4,9 +4,18 @@ from . import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("dashboard/", views.dashboard, name="dashboard"),
+
+    # Existing pages
     path("vehicles/", views.vehicle_list, name="vehicle_list"),
     path("customers/", views.customer_list, name="customer_list"),
     path("reservations/", views.reservation_list, name="reservation_list"),
     path("privacy-policy/", views.privacy_policy, name="privacy_policy"),
     path("terms/", views.terms, name="terms"),
+    path("insurance/", views.insurance_list, name="insurance_list"),
+
+    # Add details pages
+    path("vehicles/add/", views.add_vehicle, name="add_vehicle"),
+    path("customers/add/", views.add_customer, name="add_customer"),
+    path("reservations/add/", views.add_reservation, name="add_reservation"),
+    path("insurance/add/", views.add_insurance, name="add_insurance"),
 ]
