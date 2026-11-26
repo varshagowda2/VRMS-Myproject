@@ -1,0 +1,67 @@
+{% extends "rental/base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Administration</h1>
+    <p>Manage your Vehicle Rental Management System.</p>
+
+    <div class="admin-grid">
+
+        <div class="admin-card">
+            <h3>Customer Management</h3>
+            <p>Total Customers: {{ total_customers }}</p>
+            <a href="{% url 'customer_list' %}">Manage Customers</a>
+            <br><br>
+            <a href="{% url 'add_customer' %}">Add New Customer</a>
+        </div>
+
+        <div class="admin-card">
+            <h3>Vehicle Management</h3>
+            <p>Total Vehicles: {{ total_vehicles }}</p>
+            <a href="{% url 'vehicle_list' %}">Manage Vehicles</a>
+            <br><br>
+            <a href="{% url 'add_vehicle' %}">Add New Vehicle</a>
+        </div>
+
+        <div class="admin-card">
+            <h3>Booking Management</h3>
+            <p>Total Bookings: {{ total_reservations }}</p>
+            <a href="{% url 'reservation_list' %}">Manage Bookings</a>
+        </div>
+
+        <div class="admin-card">
+            <h3>Insurance Management</h3>
+            <p>Total Policies: {{ total_insurance }}</p>
+            <a href="{% url 'insurance_list' %}">Manage Insurance</a>
+        </div>
+
+    </div>
+</div>
+
+<style>
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.admin-card {
+    padding: 25px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.admin-card h3 {
+    color: #183653;
+}
+
+.admin-card a {
+    color: #087f83;
+    font-weight: bold;
+    text-decoration: none;
+}
+</style>
+{% endblock %}

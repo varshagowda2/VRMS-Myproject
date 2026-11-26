@@ -14,302 +14,231 @@
         body {
             margin: 0;
             font-family: Arial, Helvetica, sans-serif;
-            background: #f5f7fb;
+            background: #f4f6fa;
             color: #26364a;
-            line-height: 1.6;
         }
 
         a {
             text-decoration: none;
         }
 
-        /* Navigation */
-        .navbar {
+        /* Main Layout */
+        .app-layout {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
-            padding: 18px 5%;
-            background: #111827;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: #183653;
             color: white;
-        }
-
-        .navbar-brand {
-            font-size: 24px;
-            font-weight: bold;
-            color: white;
-        }
-
-        .navbar-links {
+            padding: 25px 15px;
             display: flex;
-            flex-wrap: wrap;
-            gap: 22px;
+            flex-direction: column;
         }
 
-        .navbar-links a {
-            color: #e5e7eb;
-            font-size: 15px;
-        }
-
-        .navbar-links a:hover {
-            color: #93c5fd;
-        }
-
-        /* Main content */
-        .main-content {
-            width: 90%;
-            max-width: 1400px;
-            min-height: 75vh;
-            margin: 30px auto;
-        }
-
-        .page-section {
-            width: 100%;
-        }
-
-        .page-header {
+        .brand {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
-            margin-bottom: 24px;
+            gap: 12px;
+            padding: 5px 10px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
         }
 
-        .page-header h1 {
-            margin: 5px 0;
-            font-size: 32px;
-        }
-
-        .page-header p {
-            color: #657286;
-        }
-
-        .eyebrow {
-            color: #2867b2;
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: #087f83;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 17px;
+        }
+
+        .brand h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .brand p {
+            margin: 3px 0 0;
+            color: #cbd5e1;
+            font-size: 11px;
+        }
+
+        .nav-heading {
+            color: #9fb2c8;
+            font-size: 11px;
+            font-weight: bold;
             letter-spacing: 1px;
+            padding: 25px 12px 10px;
         }
 
-        /* General tables */
-        .table-container {
-            width: 100%;
-            overflow-x: auto;
-            margin: 18px 0;
-            border: 1px solid #e0e5ec;
-            border-radius: 10px;
-            background: #ffffff;
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-
-        th {
-            background: #edf2f8;
-            color: #26364a;
-            padding: 14px 16px;
-            border-bottom: 2px solid #d7e0eb;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 14px 16px;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        tbody tr:nth-child(even) {
-            background: #f8fafc;
-        }
-
-        tbody tr:hover {
-            background: #edf5ff;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* Dashboard statistic cards */
-        .vrms-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 18px;
-            margin: 24px 0;
-        }
-
-        .vrms-card {
+        .sidebar-nav a {
             display: block;
-            padding: 22px;
-            border: 1px solid #e0e5ec;
-            border-radius: 12px;
-            background: #ffffff;
-            color: #202c3c;
-            text-decoration: none;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .vrms-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
-        }
-
-        .vrms-card-label {
+            padding: 13px 14px;
+            color: #e2e8f0;
+            border-radius: 7px;
             font-size: 14px;
-            color: #657286;
-            margin-bottom: 12px;
+            transition: 0.2s;
         }
 
-        .vrms-card-value {
-            font-size: 30px;
-            font-weight: 700;
-            margin-bottom: 10px;
-            overflow-wrap: anywhere;
+        .sidebar-nav a:hover {
+            background: #294c6d;
+            color: white;
         }
 
-        .vrms-card-link {
+        .sidebar-nav a.active {
+            background: #087f83;
+            color: white;
+            font-weight: bold;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .logout-link {
+            display: block;
+            padding: 13px 14px;
+            color: #fecaca;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .logout-link:hover {
+            background: #7f2935;
+            color: white;
+        }
+
+        .sidebar-footer {
+            color: #9fb2c8;
+            font-size: 11px;
+            padding: 15px 10px 0;
+        }
+
+        /* Main Area */
+        .main-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: white;
+            min-height: 65px;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .topbar-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #183653;
+        }
+
+        .topbar-role {
+            color: #087f83;
             font-size: 13px;
-            color: #2867b2;
+            font-weight: bold;
         }
 
-        .vrms-section-title {
-            margin-top: 32px;
-            margin-bottom: 16px;
-        }
-
-        /* Recent bookings table */
-        .booking-table-container {
+        .main-content {
             width: 100%;
-            overflow-x: auto;
-            margin-top: 18px;
-            border: 1px solid #e0e5ec;
-            border-radius: 10px;
-            background: #ffffff;
+            max-width: 1600px;
+            padding: 28px;
+            flex: 1;
         }
 
-        .booking-table {
-            width: 100%;
-            min-width: 850px;
-            border-collapse: collapse;
-            text-align: left;
+        /* General Messages */
+        .message {
+            padding: 12px 16px;
+            border-radius: 7px;
+            margin-bottom: 15px;
         }
 
-        .booking-table th {
-            background: #edf2f8;
-            color: #26364a;
-            padding: 16px 18px;
-            font-size: 14px;
-            font-weight: 700;
-            white-space: nowrap;
-            border-bottom: 2px solid #d7e0eb;
-        }
-
-        .booking-table td {
-            padding: 16px 18px;
-            color: #374151;
-            font-size: 14px;
-            border-bottom: 1px solid #e5e7eb;
-            white-space: nowrap;
-        }
-
-        .booking-table tbody tr:nth-child(even) {
-            background: #f8fafc;
-        }
-
-        .booking-table tbody tr:hover {
-            background: #edf5ff;
-        }
-
-        .booking-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* Booking status labels */
-        .booking-status {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            background: #e5e7eb;
-            color: #374151;
-        }
-
-        .status-confirmed,
-        .status-active {
+        .message.success {
             background: #dcfce7;
             color: #166534;
         }
 
-        .status-pending {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .status-completed {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .status-cancelled {
+        .message.error {
             background: #fee2e2;
             color: #991b1b;
         }
 
-        .empty-bookings {
-            text-align: center;
-            padding: 24px !important;
-        }
-
         /* Footer */
         .site-footer {
-            padding: 24px 5%;
-            margin-top: 40px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            padding: 20px;
             text-align: center;
-            background: #ffffff;
-            border-top: 1px solid #e5e7eb;
-            color: #657286;
-            font-size: 14px;
+            color: #64748b;
+            font-size: 13px;
         }
 
         .site-footer a {
-            color: #2867b2;
-            margin: 0 5px;
-            text-decoration: underline;
+            color: #087f83;
+            margin: 0 6px;
         }
 
-        /* Mobile layout */
-        @media (max-width: 600px) {
-            .navbar {
-                align-items: flex-start;
+        /* Responsive */
+        @media (max-width: 800px) {
+            .app-layout {
                 flex-direction: column;
             }
 
-            .navbar-links {
-                gap: 14px;
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 15px;
+            }
+
+            .brand {
+                padding-bottom: 15px;
+            }
+
+            .sidebar-nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .nav-heading {
+                padding-top: 15px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 15px;
             }
 
             .main-content {
-                width: 94%;
-                margin: 20px auto;
-            }
-
-            .page-header h1 {
-                font-size: 26px;
-            }
-
-            .vrms-card {
                 padding: 16px;
             }
 
-            .booking-table th,
-            .booking-table td {
-                padding: 12px;
+            .topbar {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .sidebar-nav {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -317,33 +246,108 @@
 
 <body>
 
-    <!-- Navigation bar -->
-    <header class="navbar">
-        <a class="navbar-brand" href="{% url 'home' %}">VRMS</a>
+<div class="app-layout">
 
-        <nav class="navbar-links">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'vehicle_list' %}">Vehicles</a>
-            <a href="{% url 'customer_list' %}">Customers</a>
-            <a href="{% url 'reservation_list' %}">Reservations</a>
-        </nav>
-    </header>
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-    <!-- Page content -->
-    <main class="main-content">
-        {% block content %}
-        {% endblock %}
-    </main>
+        <div class="brand">
+            <div class="brand-icon">VR</div>
 
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div>Vehicle Rental Management System</div>
-        <div>
-            <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
-            |
-            <a href="{% url 'terms' %}">Terms and Conditions</a>
+            <div>
+                <h2>VRMS</h2>
+                <p>Vehicle Rental Management</p>
+            </div>
         </div>
-    </footer>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{% url 'dashboard' %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'vehicle_list' %}">
+                Vehicle Management
+            </a>
+
+            <a href="{% url 'customer_list' %}">
+                Admin Panel - Customers
+            </a>
+
+            <a href="{% url 'my_portal' %}">
+                My Portal
+            </a>
+
+            <a href="{% url 'reservation_list' %}">
+                Reservations
+            </a>
+
+            <a href="{% url 'insurance_list' %}">
+                Insurance Management
+            </a>
+
+        </nav>
+
+        <div class="nav-heading">ACCOUNT</div>
+
+        <div class="sidebar-bottom">
+
+            <a href="{% url 'admin_logout' %}" class="logout-link">
+                Sign Out
+            </a>
+
+            <div class="sidebar-footer">
+                VRMS Management System<br>
+                Secure Admin Access
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-title">
+                Vehicle Rental Management System
+            </div>
+
+            <div class="topbar-role">
+                Administrator
+            </div>
+        </header>
+
+        <main class="main-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+        <footer class="site-footer">
+
+            <div>Vehicle Rental Management System</div>
+
+            <div>
+                <a href="{% url 'privacy_policy' %}">
+                    Privacy Policy
+                </a>
+
+                |
+
+                <a href="{% url 'terms' %}">
+                    Terms and Conditions
+                </a>
+            </div>
+
+        </footer>
+
+    </div>
+
+</div>
 
 </body>
 </html>

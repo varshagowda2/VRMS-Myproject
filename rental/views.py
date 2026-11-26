@@ -1,3 +1,6 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Sum, Q
+from django.db.models.deletion import ProtectedError
 from decimal import Decimal, InvalidOperation
 
 from django.shortcuts import render, redirect
@@ -520,4 +523,145 @@ def terms(request):
     return render(
         request,
         "rental/terms.html"
+    )
+# ADMIN PANEL
+@admin_required
+def admin_panel(request):
+    context = {
+        "total_customers": Customer.objects.count(),
+        "total_vehicles": Vehicle.objects.count(),
+        "total_reservations": Reservation.objects.count(),
+        "total_insurance": InsurancePolicy.objects.count(),
+    }
+
+    return render(
+        request,
+        "rental/admin_panel.html",
+        context
+    )
+
+
+# EDIT CUSTOMER DETAILS
+@admin_required
+def edit_customer(request, customer_id):
+    customer = get_object_or_404(
+        Customer,
+        id=customer_id
+    )
+
+    if request.method == "POST":
+        try:
+            customer.full_name = request.POST.get(
+                "full_name", ""
+            ).strip()
+
+            customer.email = request.POST.get(
+                "email", ""
+            ).strip()
+
+            customer.phone = request.POST.get(
+                "phone", ""
+            ).strip()
+
+            customer.driving_license_number = request.POST.get(
+                "driving_license_number", ""
+            ).strip()
+
+            customer.address = request.POST.get(
+                "address", ""
+            ).strip()
+
+            customer.location = request.POST.get(
+                "location", ""
+            ).strip()
+
+            if request.FILES.get("photo"):
+                customer.photo = request.FILES["photo"]
+
+            customer.full_clean()
+            customer.save()
+
+            messages.success(
+                request,
+                "Customer details updated successfully!"
+            )
+
+            return redirect("customer_list")
+
+        except ValidationError as error:
+            messages.error(
+                request,
+                f"Could not update customer: {error}"
+            )
+
+    return render(
+        request,
+        "rental/edit_customer.html",
+        {"customer": customer}
+    )
+
+
+# DELETE CUSTOMER
+@admin_required
+def delete_customer(request, customer_id):
+    customer = get_object_or_404(
+        Customer,
+        id=customer_id
+    )
+
+    if request.method == "POST":
+        try:
+            customer.delete()
+
+            messages.success(
+                request,
+                "Customer deleted successfully!"
+            )
+
+        except ProtectedError:
+            messages.error(
+                request,
+                "This customer has existing bookings. "
+                "You cannot delete this customer."
+            )
+
+    return redirect("customer_list")
+
+
+# MY PORTAL - ALL BOOKINGS AND CUSTOMER DETAILS
+@admin_required
+def my_portal(request):
+    reservations = (
+        Reservation.objects
+        .select_related("customer", "vehicle")
+        .prefetch_related("invoice_set__payments")
+        .order_by("-id")
+    )
+
+    status = request.GET.get("status", "").strip()
+
+    valid_statuses = {
+        value for value, label in Reservation.STATUS_CHOICES
+    }
+
+    if status in valid_statuses:
+        reservations = reservations.filter(status=status)
+
+    context = {
+        "reservations": reservations,
+        "total_bookings": Reservation.objects.count(),
+        "total_customers": Customer.objects.count(),
+        "total_payments": (
+            Payment.objects.aggregate(
+                total=Sum("amount")
+            )["total"] or Decimal("0.00")
+        ),
+        "statuses": Reservation.STATUS_CHOICES,
+        "selected_status": status,
+    }
+
+    return render(
+        request,
+        "rental/my_portal.html",
+        context
     )

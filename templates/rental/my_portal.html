@@ -1,0 +1,417 @@
+{% extends "rental/base.html" %}
+
+{% block content %}
+
+<div class="portal-container">
+
+    <div class="portal-header">
+        <div>
+            <h1>My Portal</h1>
+            <p>Manage and monitor all vehicle rental bookings.</p>
+        </div>
+        <a href="{% url 'add_reservation' %}" class="add-btn">
+            + New Booking
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Bookings</h3>
+            <h2>{{ total_bookings }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Customers</h3>
+            <h2>{{ total_customers }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Payments</h3>
+            <h2>₹{{ total_payments }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Booking Filter -->
+    <div class="filter-section">
+        <form method="GET">
+            <label for="status">Filter by Booking Status:</label>
+
+            <select name="status" id="status">
+                <option value="">All Bookings</option>
+
+                {% for value, label in statuses %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Apply Filter</button>
+            <a href="{% url 'my_portal' %}">Clear</a>
+        </form>
+    </div>
+
+    <!-- Booking Details -->
+    <h2 class="section-title">All Booking Details</h2>
+
+    {% for booking in reservations %}
+
+    <div class="booking-card">
+
+        <div class="booking-heading">
+            <h3>Booking #{{ booking.id }}</h3>
+
+            <span class="status-badge status-{{ booking.status|lower }}">
+                {{ booking.get_status_display }}
+            </span>
+        </div>
+
+        <div class="details-grid">
+
+            <!-- Customer Details -->
+            <div class="detail-section">
+                <h4>Customer Information</h4>
+
+                <p><strong>Name:</strong>
+                    {{ booking.customer.full_name }}
+                </p>
+
+                <p><strong>Email:</strong>
+                    {{ booking.customer.email }}
+                </p>
+
+                <p><strong>Phone:</strong>
+                    {{ booking.customer.phone }}
+                </p>
+
+                <p><strong>Driving Licence:</strong>
+                    {{ booking.customer.driving_license_number }}
+                </p>
+
+                <p><strong>Location:</strong>
+                    {{ booking.customer.location|default:"Not provided" }}
+                </p>
+
+                <p><strong>Address:</strong>
+                    {{ booking.customer.address }}
+                </p>
+
+                {% if booking.customer.photo %}
+                    <img
+                        src="{{ booking.customer.photo.url }}"
+                        alt="Customer photo"
+                        class="customer-photo"
+                    >
+                {% endif %}
+            </div>
+
+            <!-- Vehicle Details -->
+            <div class="detail-section">
+                <h4>Vehicle Information</h4>
+
+                <p><strong>Vehicle:</strong>
+                    {{ booking.vehicle.brand }}
+                    {{ booking.vehicle.model_name }}
+                </p>
+
+                <p><strong>Registration:</strong>
+                    {{ booking.vehicle.registration_number }}
+                </p>
+
+                <p><strong>Category:</strong>
+                    {{ booking.vehicle.get_category_display }}
+                </p>
+
+                <p><strong>Fuel:</strong>
+                    {{ booking.vehicle.fuel_type }}
+                </p>
+
+                <p><strong>Transmission:</strong>
+                    {{ booking.vehicle.transmission }}
+                </p>
+
+                <p><strong>Price per Day:</strong>
+                    ₹{{ booking.vehicle.price_per_day }}
+                </p>
+            </div>
+
+            <!-- Booking Details -->
+            <div class="detail-section">
+                <h4>Reservation Information</h4>
+
+                <p><strong>Pickup Date:</strong>
+                    {{ booking.pickup_date|date:"d M Y" }}
+                </p>
+
+                <p><strong>Return Date:</strong>
+                    {{ booking.return_date|date:"d M Y" }}
+                </p>
+
+                <p><strong>Rental Duration:</strong>
+                    {{ booking.rental_days }} days
+                </p>
+
+                <p><strong>Estimated Amount:</strong>
+                    ₹{{ booking.estimated_amount }}
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Invoice and Payment Details -->
+        <div class="payment-section">
+            <h4>Invoice and Payment Details</h4>
+
+            {% for invoice in booking.invoice_set.all %}
+
+                <div class="invoice-box">
+                    <p><strong>Invoice Number:</strong>
+                        {{ invoice.invoice_number }}
+                    </p>
+
+                    <p><strong>Issue Date:</strong>
+                        {{ invoice.issue_date|date:"d M Y" }}
+                    </p>
+
+                    <p><strong>Due Date:</strong>
+                        {{ invoice.due_date|date:"d M Y" }}
+                    </p>
+
+                    <p><strong>Invoice Amount:</strong>
+                        ₹{{ invoice.total_amount }}
+                    </p>
+
+                    <p><strong>Invoice Status:</strong>
+                        {{ invoice.get_status_display }}
+                    </p>
+
+                    <h5>Payments</h5>
+
+                    {% for payment in invoice.payments.all %}
+                        <p>
+                            ₹{{ payment.amount }}
+                            | {{ payment.get_method_display }}
+                            | {{ payment.payment_date|date:"d M Y" }}
+                        </p>
+                    {% empty %}
+                        <p>No payments recorded yet.</p>
+                    {% endfor %}
+
+                </div>
+
+            {% empty %}
+                <p>No invoice generated for this booking yet.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    {% empty %}
+
+        <div class="empty-message">
+            <h3>No bookings found</h3>
+            <p>There are currently no bookings matching this filter.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<style>
+.portal-container {
+    padding: 25px;
+}
+
+.portal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.portal-header h1 {
+    color: #183653;
+    margin-bottom: 5px;
+}
+
+.portal-header p {
+    color: #64748b;
+}
+
+.add-btn, .filter-section button {
+    background: #087f83;
+    color: white;
+    padding: 11px 17px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.stat-card h3 {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.stat-card h2 {
+    color: #183653;
+}
+
+.filter-section {
+    padding: 18px;
+    background: white;
+    border-radius: 9px;
+    margin-bottom: 25px;
+}
+
+.filter-section select {
+    padding: 10px;
+    margin: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+
+.filter-section a {
+    margin-left: 10px;
+    color: #087f83;
+}
+
+.section-title {
+    color: #183653;
+    margin-bottom: 18px;
+}
+
+.booking-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.booking-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+}
+
+.booking-heading h3 {
+    color: #183653;
+}
+
+.status-badge {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #e2e8f0;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-confirmed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-active {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-completed {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.status-cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+    margin-top: 20px;
+}
+
+.detail-section h4,
+.payment-section h4 {
+    color: #087f83;
+    margin-bottom: 13px;
+}
+
+.detail-section p,
+.invoice-box p {
+    font-size: 14px;
+    color: #475569;
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+}
+
+.customer-photo {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.payment-section {
+    border-top: 1px solid #e2e8f0;
+    margin-top: 22px;
+    padding-top: 15px;
+}
+
+.invoice-box {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 12px;
+}
+
+.empty-message {
+    text-align: center;
+    background: white;
+    padding: 35px;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    .portal-container {
+        padding: 12px;
+    }
+
+    .booking-card {
+        padding: 14px;
+    }
+}
+</style>
+
+{% endblock %}
