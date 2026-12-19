@@ -11,10 +11,10 @@ SECRET_KEY = os.environ.get(
     "django-insecure-local-development-only-key"
 )
 
-DEBUG = "RENDER" not in os.environ
+DEBUG = False
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
-CSRF_TRUSTED_ORIGINS = []
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".vercel.app"]
+CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app",]
 
 RENDER_EXTERNAL_HOSTNAME = os.environ.get(
     "RENDER_EXTERNAL_HOSTNAME"
